@@ -11,8 +11,6 @@ const createApp = async ({
   resolveUser,
   useDefaultGuide,
   disableAdminAuth,
-  seedsDir,
-  seedFromSwagger,
   users
 } = {}) => {
   const fastify = Fastify({ logger: false });
@@ -122,12 +120,6 @@ const createApp = async ({
     mcpOptions.guideMarkdownPath = guideMarkdownPath || path.resolve(__dirname, '../../MCP.md');
     mcpOptions.guideRootDir = guideRootDir || path.resolve(__dirname, '../..');
   }
-  if (seedsDir) {
-    mcpOptions.seedsDir = seedsDir;
-  }
-  if (seedFromSwagger !== undefined) {
-    mcpOptions.seedFromSwagger = seedFromSwagger;
-  }
   await fastify.register(require('../../index'), mcpOptions);
 
   await fastify.register(
@@ -138,10 +130,6 @@ const createApp = async ({
 
   await fastify.ready();
   await fastify.sequelize.syncPromise;
-  // 插件在 ready 后后台 seed；测试等待 seedPromise，勿在宿主再套 setImmediate
-  if (fastify.mcp?.seedPromise) {
-    await fastify.mcp.seedPromise;
-  }
 
   const issueKey = async ({ userId = 'u1', name = 'test-key' } = {}) => {
     const created = await fastify.inject({

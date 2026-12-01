@@ -1,7 +1,7 @@
 {
   "name": "@kne/fastify-mcp",
-  "version": "0.1.5",
-  "description": "Fastify MCP 宿主插件：Streamable HTTP、OpenAPI 能力索引、全局 allowlist REST、安装引导 Markdown",
+  "version": "0.1.7",
+  "description": "Fastify MCP 宿主插件：Streamable HTTP、OpenAPI 能力索引、injectOpenApi、全局 allowlist REST、安装引导 Markdown",
   "main": "index.js",
   "scripts": {
     "init": "husky",

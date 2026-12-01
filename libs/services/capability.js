@@ -4,6 +4,7 @@ const { isDenied } = require('../utils/deny');
 const { truncateText } = require('../utils/truncate');
 const { readGuideMarkdown } = require('../utils/guide');
 const { createAppError } = require('../utils/error');
+const { scenariosFromOperation, confirmFromOperation } = require('../utils/scenarios');
 
 module.exports = fp(async (fastify, options) => {
   const err = (messageId, statusCode, values) => createAppError(fastify, options.name, messageId, statusCode, values);
@@ -17,9 +18,23 @@ module.exports = fp(async (fastify, options) => {
     return raw.map(s => String(s).trim()).filter(Boolean);
   };
 
+  // allowlist 有非空 scenarios 用库；否则回退 OpenAPI x-mcp-scenarios / tags（联邦子应用无 allow 行时避免整片「未分类」）
+  const resolveScenarios = (allow, op) => {
+    if (Array.isArray(allow?.scenarios) && allow.scenarios.length) {
+      return allow.scenarios.map(String).filter(Boolean);
+    }
+    return scenariosFromOperation(op);
+  };
+
+  const resolveConfirm = (allow, op) => {
+    if (allow && typeof allow.confirm === 'boolean') {
+      return !!allow.confirm;
+    }
+    return confirmFromOperation(op);
+  };
+
   const buildCatalog = async ({ keyword, tag, scenario, enabled, limit, perPage, currentPage } = {}) => {
     // 含 enabled=false 的行，避免关闭后丢失 scenarios/confirm 展示
-    await fastify[options.name].services.allowlist.ensureSeeded();
     const { pageData: allowRows } = await fastify[options.name].services.allowlist.list({ perPage: 100000, currentPage: 1 });
     const enabledByKey = new Map(allowRows.map(row => [operationKey(row.method, row.path), row]));
     const word = String(keyword || '')
@@ -41,8 +56,8 @@ module.exports = fp(async (fastify, options) => {
           summary: item.summary,
           tags: item.tags,
           enabled: allow ? !!allow.enabled && allow.status === 'active' : false,
-          scenarios: allow?.scenarios || [],
-          confirm: !!allow?.confirm
+          scenarios: resolveScenarios(allow, item),
+          confirm: resolveConfirm(allow, item)
         };
       });
     if (word) {
@@ -100,8 +115,8 @@ module.exports = fp(async (fastify, options) => {
         path: hit.path,
         summary: hit.summary,
         tags: hit.tags,
-        scenarios: row.scenarios || [],
-        confirm: !!row.confirm,
+        scenarios: resolveScenarios(row, hit),
+        confirm: resolveConfirm(row, hit),
         operation: hit.operation
       });
     }

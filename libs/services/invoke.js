@@ -22,8 +22,15 @@ module.exports = fp(async (fastify, options) => {
     const safeMethod = normalizeMethod(method || entry.method);
     const safePath = entry.path;
     const queryString = query && typeof query === 'object' ? qs.stringify(query) : '';
+    // 供 createInvokeHeaders 感知本次目标；鉴权令牌仍由宿主统一发放（勿按 path 签子应用令牌）
+    if (ctx && typeof ctx === 'object') {
+      ctx.invokeMethod = safeMethod;
+      ctx.invokePath = safePath;
+    }
+    const headerResult = typeof options.createInvokeHeaders === 'function' ? options.createInvokeHeaders(ctx) : null;
+    const resolvedHeaders = headerResult && typeof headerResult.then === 'function' ? await headerResult : headerResult;
     const headers = {
-      ...(typeof options.createInvokeHeaders === 'function' ? options.createInvokeHeaders(ctx) || {} : {})
+      ...(resolvedHeaders || {})
     };
     const injectOptions = {
       method: safeMethod,

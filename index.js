@@ -105,3 +105,4 @@ module.exports.buildDenyMatcher = require('./libs/utils/deny').isDenied;
 module.exports.mergeOpenApi = mergeOpenApi;
 module.exports.scenariosFromOperation = require('./libs/utils/scenarios').scenariosFromOperation;
 module.exports.confirmFromOperation = require('./libs/utils/scenarios').confirmFromOperation;
+module.exports.isOperationMcpDenied = require('./libs/utils/scenarios').isOperationMcpDenied;

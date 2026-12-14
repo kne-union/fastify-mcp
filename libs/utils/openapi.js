@@ -1,3 +1,5 @@
+const { isOperationMcpDenied } = require('./scenarios');
+
 const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
 const normalizeMethod = method => {
@@ -15,9 +17,11 @@ const normalizeMethod = method => {
 const operationKey = (method, path) => `${normalizeMethod(method)} ${path}`;
 
 /**
- * 从 swagger 文档列出 operation（不含 deny 过滤）。
+ * 从 swagger 文档列出 operation。
+ * 默认跳过 `x-mcp-deny: true`（includeMcpDenied=true 时保留，供排查）。
+ * 路径级 deny 仍由调用方用 isDenied 过滤。
  */
-const listSwaggerOperations = (spec, { pathPrefix } = {}) => {
+const listSwaggerOperations = (spec, { pathPrefix, includeMcpDenied = false } = {}) => {
   const result = [];
   Object.keys(spec?.paths || {}).forEach(apiPath => {
     // 按路径段匹配，避免 /api/v1/tenant 误匹配 /api/v1/tenant-extra
@@ -27,6 +31,9 @@ const listSwaggerOperations = (spec, { pathPrefix } = {}) => {
     HTTP_METHODS.forEach(method => {
       const operation = spec.paths[apiPath][method];
       if (!operation) {
+        return;
+      }
+      if (!includeMcpDenied && isOperationMcpDenied(operation)) {
         return;
       }
       result.push({
@@ -43,8 +50,8 @@ const listSwaggerOperations = (spec, { pathPrefix } = {}) => {
   return result;
 };
 
-const findSwaggerOperation = (spec, { operationId, method, path: apiPath }) => {
-  const list = listSwaggerOperations(spec);
+const findSwaggerOperation = (spec, { operationId, method, path: apiPath, includeMcpDenied = false } = {}) => {
+  const list = listSwaggerOperations(spec, { includeMcpDenied });
   if (operationId) {
     const byId = list.find(item => item.operationId === operationId);
     if (byId) {

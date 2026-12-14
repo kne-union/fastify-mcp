@@ -48,7 +48,7 @@ await fastify.listen({ port: 3000 });
 await fastify.mcp.injectOpenApi(federatedOpenApiDoc);
 ```
 
-路由上可声明场景（管理台从 catalog 开启时会读到）：
+路由上可声明场景（管理台从 catalog 开启时会读到）；也可声明永不开放：
 
 ```javascript
 fastify.get('/api/v1/client/project/list', {
@@ -56,6 +56,14 @@ fastify.get('/api/v1/client/project/list', {
     tags: ['项目'],
     'x-mcp-scenarios': ['建项目'],
     'x-mcp-confirm': false
+  }
+}, handler);
+
+// 协议/敏感接口：catalog 与 allowlist 均跳过
+fastify.get('/api/oidc/config', {
+  schema: {
+    tags: ['OIDC'],
+    'x-mcp-deny': true
   }
 }, handler);
 ```
@@ -77,7 +85,7 @@ Agent 使用 `Authorization: Bearer <keyId>.<secret>` 访问 `/mcp` 与 `/mcp/gu
 3. `authenticateAdmin` 默认关闭，生产建议配置
 4. 默认读 cwd 下 `MCP.md`；可用 `guideMarkdownPath` / `guideRootDir` 覆盖
 5. **没有种子机制**：不要找 `seedsDir` / `seedFromSwagger`；额外文档只调 `injectOpenApi`
-6. 默认 `deny` 即 `recommendDeny`；导出类接口勿进 allowlist
+6. 默认 `deny` 即 `recommendDeny`；schema 亦可 `'x-mcp-deny': true` 声明永不进 catalog / allowlist
 7. README 由 `npm run build:md` 根据 `doc/` 生成，勿手改生成章节
 
 #### 许可证

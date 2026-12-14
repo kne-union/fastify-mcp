@@ -20,6 +20,8 @@ npm i --save @kne/fastify-mcp
 
 `@kne/fastify-mcp` 是专为 Fastify 业务服务设计的 MCP（Model Context Protocol）宿主插件。它以无状态 Streamable HTTP 暴露固定的三个工具（说明 / 搜索 / 执行），能力面由产品级全局 allowlist 控制，接口说明复用宿主 OpenAPI（swagger），并支持通过根目录引导 Markdown 在安装时提供给 AI 客户端。
 
+> **MCP 与自身 HTTP**：本包注册的 REST（allowlist / catalog / keys / guide、`POST …/mcp` 等）均在 schema 声明 `'x-mcp-deny': true`，不进入 catalog / allowlist，也不会被 `call_api` 当作业务工具递归调用。Agent 仅通过 MCP 协议使用固定的 `describe_capabilities` / `search_apis` / `call_api` 三工具访问**宿主业务**已开启的接口。
+
 #### 核心特性
 
 - **固定三工具**：`describe_capabilities`、`search_apis`、`call_api`（`schema` / `invoke`），避免工具面膨胀

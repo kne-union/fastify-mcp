@@ -16,6 +16,7 @@ module.exports = fp(async (fastify, options) => {
     {
       onRequest: [adminAuth],
       schema: {
+        'x-mcp-deny': true,
         tags: ['MCP Admin'],
         summary: 'OpenAPI 候选接口目录（含 enabled 标记）',
         querystring: {

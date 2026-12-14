@@ -17,6 +17,7 @@ module.exports = fp(async (fastify, options) => {
     {
       onRequest: [adminAuth],
       schema: {
+        'x-mcp-deny': true,
         tags: ['MCP Admin'],
         summary: 'allowlist 分页列表',
         querystring: {
@@ -47,7 +48,7 @@ module.exports = fp(async (fastify, options) => {
     `${adminPrefix}/mcp-allowlist/:id`,
     {
       onRequest: [adminAuth],
-      schema: { tags: ['MCP Admin'], summary: 'allowlist 详情' }
+      schema: { 'x-mcp-deny': true, tags: ['MCP Admin'], summary: 'allowlist 详情' }
     },
     async (request, reply) => {
       try {
@@ -63,6 +64,7 @@ module.exports = fp(async (fastify, options) => {
     {
       onRequest: [adminAuth],
       schema: {
+        'x-mcp-deny': true,
         tags: ['MCP Admin'],
         summary: '开启一条 allowlist',
         body: {
@@ -92,6 +94,7 @@ module.exports = fp(async (fastify, options) => {
     {
       onRequest: [adminAuth],
       schema: {
+        'x-mcp-deny': true,
         tags: ['MCP Admin'],
         summary: '更新 allowlist',
         body: {
@@ -118,7 +121,7 @@ module.exports = fp(async (fastify, options) => {
     `${adminPrefix}/mcp-allowlist/:id`,
     {
       onRequest: [adminAuth],
-      schema: { tags: ['MCP Admin'], summary: '删除 allowlist' }
+      schema: { 'x-mcp-deny': true, tags: ['MCP Admin'], summary: '删除 allowlist' }
     },
     async (request, reply) => {
       try {
@@ -134,6 +137,7 @@ module.exports = fp(async (fastify, options) => {
     {
       onRequest: [adminAuth],
       schema: {
+        'x-mcp-deny': true,
         tags: ['MCP Admin'],
         summary: '批量 upsert allowlist',
         body: {

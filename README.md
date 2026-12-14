@@ -66,7 +66,7 @@ await fastify.listen({ port: 3000 });
 await fastify.mcp.injectOpenApi(federatedOpenApiDoc);
 ```
 
-路由上可声明场景（管理台从 catalog 开启时会读到）：
+路由上可声明场景（管理台从 catalog 开启时会读到）；也可声明永不开放：
 
 ```javascript
 fastify.get('/api/v1/client/project/list', {
@@ -74,6 +74,14 @@ fastify.get('/api/v1/client/project/list', {
     tags: ['项目'],
     'x-mcp-scenarios': ['建项目'],
     'x-mcp-confirm': false
+  }
+}, handler);
+
+// 协议/敏感接口：catalog 与 allowlist 均跳过
+fastify.get('/api/oidc/config', {
+  schema: {
+    tags: ['OIDC'],
+    'x-mcp-deny': true
   }
 }, handler);
 ```
@@ -95,7 +103,7 @@ Agent 使用 `Authorization: Bearer <keyId>.<secret>` 访问 `/mcp` 与 `/mcp/gu
 3. `authenticateAdmin` 默认关闭，生产建议配置
 4. 默认读 cwd 下 `MCP.md`；可用 `guideMarkdownPath` / `guideRootDir` 覆盖
 5. **没有种子机制**：不要找 `seedsDir` / `seedFromSwagger`；额外文档只调 `injectOpenApi`
-6. 默认 `deny` 即 `recommendDeny`；导出类接口勿进 allowlist
+6. 默认 `deny` 即 `recommendDeny`；schema 亦可 `'x-mcp-deny': true` 声明永不进 catalog / allowlist
 7. README 由 `npm run build:md` 根据 `doc/` 生成，勿手改生成章节
 
 #### 许可证
@@ -144,7 +152,7 @@ MCP 进门鉴权由库固定实现（`Authorization: Bearer <keyId>.<secret>`）
 - `fastify.mcp.services.capability` — 索引 / 搜索 / describe
 - `fastify.mcp.services.invoke` — `callApi`
 
-导出：`recommendDeny`、`readGuideMarkdown`、`mergeOpenApi`、`scenariosFromOperation`、`confirmFromOperation`
+导出：`recommendDeny`、`readGuideMarkdown`、`mergeOpenApi`、`scenariosFromOperation`、`confirmFromOperation`、`isOperationMcpDenied`
 
 #### injectOpenApi
 
@@ -218,6 +226,7 @@ fastify.mcp.injectOpenApi(await loadFederatedOpenApi());
 
 1. 未进入 allowlist（或 `enabled=false`）的接口对 MCP 不可见、不可 invoke
 2. deny 列表内路径不可加入 allowlist，也不进入 catalog
-3. `confirm=true` 时 invoke 须 `userConfirmed=true`
-4. 二进制 / 文件流不要走通用 `call_api`
-5. **无种子机制**：已移除 `seedsDir` / `seedFromSwagger` / `seedFromSpec` / `seedGroup` 等
+3. OpenAPI / Fastify schema 声明 `'x-mcp-deny': true`（或 `mcp.deny: true`）的 operation 同样永不进入 catalog / allowlist；可用 `isOperationMcpDenied`
+4. `confirm=true` 时 invoke 须 `userConfirmed=true`
+5. 二进制 / 文件流不要走通用 `call_api`
+6. **无种子机制**：已移除 `seedsDir` / `seedFromSwagger` / `seedFromSpec` / `seedGroup` 等

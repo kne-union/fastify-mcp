@@ -35,7 +35,7 @@ MCP 进门鉴权由库固定实现（`Authorization: Bearer <keyId>.<secret>`）
 - `fastify.mcp.services.capability` — 索引 / 搜索 / describe
 - `fastify.mcp.services.invoke` — `callApi`
 
-导出：`recommendDeny`、`readGuideMarkdown`、`mergeOpenApi`、`scenariosFromOperation`、`confirmFromOperation`
+导出：`recommendDeny`、`readGuideMarkdown`、`mergeOpenApi`、`scenariosFromOperation`、`confirmFromOperation`、`isOperationMcpDenied`
 
 #### injectOpenApi
 
@@ -109,6 +109,7 @@ fastify.mcp.injectOpenApi(await loadFederatedOpenApi());
 
 1. 未进入 allowlist（或 `enabled=false`）的接口对 MCP 不可见、不可 invoke
 2. deny 列表内路径不可加入 allowlist，也不进入 catalog
-3. `confirm=true` 时 invoke 须 `userConfirmed=true`
-4. 二进制 / 文件流不要走通用 `call_api`
-5. **无种子机制**：已移除 `seedsDir` / `seedFromSwagger` / `seedFromSpec` / `seedGroup` 等
+3. OpenAPI / Fastify schema 声明 `'x-mcp-deny': true`（或 `mcp.deny: true`）的 operation 同样永不进入 catalog / allowlist；可用 `isOperationMcpDenied`
+4. `confirm=true` 时 invoke 须 `userConfirmed=true`
+5. 二进制 / 文件流不要走通用 `call_api`
+6. **无种子机制**：已移除 `seedsDir` / `seedFromSwagger` / `seedFromSpec` / `seedGroup` 等

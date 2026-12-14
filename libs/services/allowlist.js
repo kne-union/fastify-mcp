@@ -2,7 +2,7 @@ const fp = require('fastify-plugin');
 const { findSwaggerOperation, normalizeMethod, operationKey } = require('../utils/openapi');
 const { isDenied } = require('../utils/deny');
 const { createAppError } = require('../utils/error');
-const { scenariosFromOperation, confirmFromOperation } = require('../utils/scenarios');
+const { scenariosFromOperation, confirmFromOperation, isOperationMcpDenied } = require('../utils/scenarios');
 
 const toRow = record => ({
   id: String(record.id),
@@ -31,11 +31,15 @@ module.exports = fp(async (fastify, options) => {
   };
 
   const resolveAgainstSwagger = ({ operationId, method, path: apiPath }) => {
-    const hit = findSwaggerOperation(getSwagger(), { operationId, method, path: apiPath });
+    // includeMcpDenied：先定位到 operation，再按 x-mcp-deny 拒绝（错误更明确）
+    const hit = findSwaggerOperation(getSwagger(), { operationId, method, path: apiPath, includeMcpDenied: true });
     if (!hit) {
       throw err('openapiNotFound', 400);
     }
     assertNotDenied(hit.path);
+    if (isOperationMcpDenied(hit)) {
+      throw err('pathDenied', 400);
+    }
     return hit;
   };
 

@@ -4,7 +4,7 @@ const { isDenied } = require('../utils/deny');
 const { truncateText } = require('../utils/truncate');
 const { readGuideMarkdown } = require('../utils/guide');
 const { createAppError } = require('../utils/error');
-const { scenariosFromOperation, confirmFromOperation } = require('../utils/scenarios');
+const { scenariosFromOperation, confirmFromOperation, isOperationMcpDenied } = require('../utils/scenarios');
 
 module.exports = fp(async (fastify, options) => {
   const err = (messageId, statusCode, values) => createAppError(fastify, options.name, messageId, statusCode, values);
@@ -45,7 +45,7 @@ module.exports = fp(async (fastify, options) => {
       .toLowerCase();
     const scenarioList = normalizeScenarioList(scenario).map(s => s.toLowerCase());
     let list = listSwaggerOperations(getSwagger(), { pathPrefix: options.catalogPathPrefix })
-      .filter(item => !isDenied(item.path, options.deny || []))
+      .filter(item => !isDenied(item.path, options.deny || []) && !isOperationMcpDenied(item))
       .map(item => {
         const key = operationKey(item.method, item.path);
         const allow = enabledByKey.get(key);
@@ -103,9 +103,10 @@ module.exports = fp(async (fastify, options) => {
       const hit = findSwaggerOperation(spec, {
         operationId: row.operationId,
         method: row.method,
-        path: row.path
+        path: row.path,
+        includeMcpDenied: true
       });
-      if (!hit) {
+      if (!hit || isOperationMcpDenied(hit)) {
         continue;
       }
       index.push({

@@ -5,6 +5,7 @@ const { readGuideMarkdown } = require('../libs/utils/guide');
 const { truncateText } = require('../libs/utils/truncate');
 const { isDenied, matchRule, normalizePath } = require('../libs/utils/deny');
 const { listSwaggerOperations, findSwaggerOperation, normalizeMethod } = require('../libs/utils/openapi');
+const { isOperationMcpDenied, scenariosFromOperation, confirmFromOperation } = require('../libs/utils/scenarios');
 
 describe('utils extra', () => {
   const fixtures = path.join(__dirname, 'fixtures');
@@ -89,13 +90,29 @@ describe('utils extra', () => {
         '/api/a': {
           get: { operationId: 'a_get', summary: 'A', tags: ['t'] },
           post: { summary: 'create' }
+        },
+        '/api/oidc/config': {
+          get: { operationId: 'oidc_config', summary: 'OIDC', 'x-mcp-deny': true, tags: ['OIDC'] }
         }
       }
     };
     const list = listSwaggerOperations(spec, { pathPrefix: '/api' });
     expect(list).to.have.length(2);
+    expect(list.find(item => item.path === '/api/oidc/config')).to.equal(undefined);
+    expect(listSwaggerOperations(spec, { pathPrefix: '/api', includeMcpDenied: true })).to.have.length(3);
     expect(findSwaggerOperation(spec, { operationId: 'a_get' }).path).to.equal('/api/a');
     expect(findSwaggerOperation(spec, { method: 'POST', path: '/api/a' }).summary).to.equal('create');
     expect(findSwaggerOperation(spec, { method: 'GET', path: '/missing' })).to.equal(null);
+    expect(findSwaggerOperation(spec, { operationId: 'oidc_config' })).to.equal(null);
+    expect(findSwaggerOperation(spec, { operationId: 'oidc_config', includeMcpDenied: true }).path).to.equal('/api/oidc/config');
+  });
+
+  it('isOperationMcpDenied reads x-mcp-deny and mcp.deny', () => {
+    expect(isOperationMcpDenied({ 'x-mcp-deny': true })).to.equal(true);
+    expect(isOperationMcpDenied({ mcp: { deny: true } })).to.equal(true);
+    expect(isOperationMcpDenied({ operation: { 'x-mcp-deny': true } })).to.equal(true);
+    expect(isOperationMcpDenied({ summary: 'ok' })).to.equal(false);
+    expect(scenariosFromOperation({ tags: ['t'], operation: { 'x-mcp-scenarios': ['a'] } })).to.deep.equal(['a']);
+    expect(confirmFromOperation({ method: 'GET', operation: {} })).to.equal(false);
   });
 });

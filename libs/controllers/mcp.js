@@ -30,6 +30,7 @@ module.exports = fp(async (fastify, options) => {
     {
       onRequest: [runAuthenticate],
       schema: {
+        'x-mcp-deny': true,
         tags: ['MCP'],
         summary: 'MCP 安装/使用引导 Markdown（读项目根 MCP.md）',
         hide: true
@@ -53,8 +54,8 @@ module.exports = fp(async (fastify, options) => {
 
   const methodNotAllowed = async (request, reply) => reply.code(405).header('allow', 'POST').send({ error: 'Method Not Allowed' });
 
-  fastify.get(mcpPath, { schema: { tags: ['MCP'], summary: 'MCP SSE（不支持）', hide: true } }, methodNotAllowed);
-  fastify.delete(mcpPath, { schema: { tags: ['MCP'], summary: 'MCP 会话终止（不支持）', hide: true } }, methodNotAllowed);
+  fastify.get(mcpPath, { schema: { 'x-mcp-deny': true, tags: ['MCP'], summary: 'MCP SSE（不支持）', hide: true } }, methodNotAllowed);
+  fastify.delete(mcpPath, { schema: { 'x-mcp-deny': true, tags: ['MCP'], summary: 'MCP 会话终止（不支持）', hide: true } }, methodNotAllowed);
 
   fastify.post(
     mcpPath,
@@ -62,6 +63,7 @@ module.exports = fp(async (fastify, options) => {
       onRequest: [runAuthenticate],
       bodyLimit: options.bodyLimit || 15 * 1024 * 1024,
       schema: {
+        'x-mcp-deny': true,
         tags: ['MCP'],
         summary: 'MCP 端点（JSON-RPC over Streamable HTTP）',
         hide: true

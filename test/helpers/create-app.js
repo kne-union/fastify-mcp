@@ -11,9 +11,16 @@ const createApp = async ({
   resolveUser,
   useDefaultGuide,
   disableAdminAuth,
-  users
+  users,
+  onRoute
 } = {}) => {
   const fastify = Fastify({ logger: false });
+  if (typeof onRoute === 'function') {
+    fastify.addHook('onRoute', route => {
+      if (route.method === 'HEAD') return;
+      onRoute(route);
+    });
+  }
   const userStore = users || {
     u1: { id: 'u1', name: 'user-1' },
     admin: { id: 'admin', name: 'admin' }

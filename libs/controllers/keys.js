@@ -23,6 +23,7 @@ module.exports = fp(async (fastify, options) => {
     {
       onRequest: [requireUserAuth],
       schema: {
+        'x-mcp-deny': true,
         tags: ['MCP Keys'],
         summary: '创建 MCP 密钥（明文 secret 仅返回一次）',
         body: {
@@ -50,6 +51,7 @@ module.exports = fp(async (fastify, options) => {
     {
       onRequest: [requireUserAuth],
       schema: {
+        'x-mcp-deny': true,
         tags: ['MCP Keys'],
         summary: '当前用户 MCP 密钥列表（secret 打码）',
         querystring: {
@@ -79,6 +81,7 @@ module.exports = fp(async (fastify, options) => {
     {
       onRequest: [requireUserAuth],
       schema: {
+        'x-mcp-deny': true,
         tags: ['MCP Keys'],
         summary: '删除（作废）MCP 密钥'
       }

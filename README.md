@@ -131,6 +131,7 @@ Agent 使用 `Authorization: Bearer <keyId>.<secret>` 访问 `/mcp` 与 `/mcp/gu
 | `guideRootDir` | string | `process.cwd()` | 读文件允许根 |
 | `maxGuideBytes` | number | `262144` | 引导文件大小上限 |
 | `maxDescribeGuideChars` | number | `8000` | describe 内嵌引导截断 |
+| `maxResultChars` | number | `40000` | `call_api` 单次返回（schema / invoke）字符上限 |
 | `bodyLimit` | number | `15MB` | MCP POST body 上限 |
 | `serverInfo` | object | `{ name, version }` | MCP initialize serverInfo |
 | `instructions` | string | 内置短说明 | MCP initialize instructions |
@@ -194,6 +195,14 @@ await fastify.mcp.injectOpenApi(federatedDoc);
 | `describe_capabilities` | 引导 MD + 已开启能力目录 |
 | `search_apis` | 按 query / tag / scenario 搜索已开启接口 |
 | `call_api` | `mode=schema` 看参数；`mode=invoke` 执行 |
+
+#### 长结果
+
+`call_api` 单次返回超过 `maxResultChars` 时截断，并在尾部提示后续读取方式：
+
+- `fields`：`mode=invoke` 时只返回指定字段（点号路径，如 `['data.skill', 'data.name']`），保留嵌套结构；截断提示会列出各字段字符数（外层包装如 `data` 占大头时自动下钻）
+- `offset`：仅 GET 接口，从第 `offset` 个字符起分段读取（无状态，重新调用同一请求后切片）；非 GET 传 `offset` 直接报错，避免重复写入
+- `mode=schema` 输出单行 JSON
 
 #### 自定义配置示例
 

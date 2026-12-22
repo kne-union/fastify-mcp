@@ -49,7 +49,8 @@ const registerCoreTools = (mcpServer, { services, ctx }) => {
   mcpServer.registerTool(
     'call_api',
     {
-      description: '查看或调用已开启接口。mode=schema 返回 OpenAPI 参数说明；mode=invoke 以当前认证身份 inject 调用。confirm=true 的接口必须先向用户确认并传 userConfirmed=true。',
+      description:
+        '查看或调用已开启接口。mode=schema 返回 OpenAPI 参数说明；mode=invoke 以当前认证身份 inject 调用。confirm=true 的接口必须先向用户确认并传 userConfirmed=true。结果超长会截断：优先用 fields 只取需要的字段，GET 接口可再用 offset 分段读取。',
       inputSchema: z.object({
         mode: z.enum(['schema', 'invoke']).describe('schema=看参数；invoke=执行'),
         operationId: z.string().optional().describe('OpenAPI operationId（优先）'),
@@ -57,7 +58,9 @@ const registerCoreTools = (mcpServer, { services, ctx }) => {
         path: z.string().optional().describe('接口路径，如 /api/v1/client/project/list'),
         query: z.record(z.string(), z.unknown()).optional().describe('查询参数对象'),
         body: z.record(z.string(), z.unknown()).optional().describe('请求体 JSON 对象'),
-        userConfirmed: z.boolean().optional().describe('写操作已向用户确认时为 true')
+        userConfirmed: z.boolean().optional().describe('写操作已向用户确认时为 true'),
+        fields: z.array(z.string()).optional().describe('mode=invoke 时只返回这些字段（点号路径，如 data.skill），用于缩小超长结果'),
+        offset: z.number().optional().describe('mode=invoke 且为 GET 时从第 offset 个字符起分段读取，取值见截断提示')
       })
     },
     async args => {

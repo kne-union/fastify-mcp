@@ -22,6 +22,7 @@ module.exports = fp(
         guideRootDir: process.cwd(),
         maxGuideBytes: 256 * 1024,
         maxDescribeGuideChars: 8000,
+        maxResultChars: 40000,
         bodyLimit: 15 * 1024 * 1024,
         resolveUser: undefined,
         authenticateUser: undefined,

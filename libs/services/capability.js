@@ -212,7 +212,7 @@ module.exports = fp(async (fastify, options) => {
       requestBody: op.requestBody || null,
       responses: op.responses || null
     };
-    return truncateText(JSON.stringify(payload, null, 2));
+    return truncateText(JSON.stringify(payload), options.maxResultChars);
   };
 
   const describeCapabilities = async () => {

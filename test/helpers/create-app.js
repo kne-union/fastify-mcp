@@ -12,7 +12,9 @@ const createApp = async ({
   useDefaultGuide,
   disableAdminAuth,
   users,
-  onRoute
+  onRoute,
+  maxResultChars,
+  extraRoutes
 } = {}) => {
   const fastify = Fastify({ logger: false });
   if (typeof onRoute === 'function') {
@@ -79,6 +81,9 @@ const createApp = async ({
         async () => ({ code: 0, data: {} })
       );
       f.get('/api/v1/client/ping', { schema: { summary: 'ping', tags: ['系统'] } }, async () => ({ ok: true }));
+      if (typeof extraRoutes === 'function') {
+        extraRoutes(f);
+      }
     })
   );
 
@@ -102,6 +107,7 @@ const createApp = async ({
     adminPrefix: '/api/v1/admin/mcp',
     dbTableNamePrefix: 't_mcp_',
     ...(deny ? { deny } : {}),
+    ...(maxResultChars ? { maxResultChars } : {}),
     authenticateUser:
       authenticateUser ||
       (async request => {
